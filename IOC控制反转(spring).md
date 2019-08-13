@@ -133,8 +133,8 @@ public class StrutsHelloWorld implements HelloWorld {
 
 这是主程序，用来演示使用结果
 ```
-package com.yiibai.tutorial.spring;
-  
+package com.bing.spring;
+
 import com.bing.spring.helloworld.HelloWorld;
 import com.bing.spring.helloworld.HelloWorldService;
 import org.springframework.context.ApplicationContext;
