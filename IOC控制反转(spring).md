@@ -59,7 +59,7 @@ DI-Dependency Injection，依赖注入。
   这是接口，ioc尽管可以松耦合实现对象的注入，但是，注入的对象总得怎么怎么识别，有点规范吧，不能乱来吧 
   所以新创建的ioc可识别的类，还必须申请中能识别的类，这些类应都继承了某个接口，HelloWorld就是这样一种接口
 */
-package com.yiibai.tutorial.spring.helloworld;
+package com.bing.spring.helloworld;
  
 public interface HelloWorld {
      
@@ -72,7 +72,7 @@ public interface HelloWorld {
 
 
 ```
-package com.yiibai.tutorial.spring.helloworld;
+package com.bing.spring.helloworld;
   
 public class HelloWorldService {
   
@@ -97,9 +97,9 @@ public class HelloWorldService {
 
 这是被IOC控制的对象1
 ```
-package com.yiibai.tutorial.spring.helloworld.impl;
+package com.bing.spring.helloworld.impl;
   
-import com.yiibai.tutorial.spring.helloworld.HelloWorld;
+import com.bing.spring.helloworld.HelloWorld;
   
 public class SpringHelloWorld implements HelloWorld {
   
@@ -115,9 +115,9 @@ public class SpringHelloWorld implements HelloWorld {
 
 这是被IOC控制的对象2
 ```
-package com.yiibai.tutorial.spring.helloworld.impl;
+package com.bing.spring.helloworld.impl;
   
-import com.yiibai.tutorial.spring.helloworld.HelloWorld;
+import com.bing.spring.helloworld.HelloWorld;
   
 public class StrutsHelloWorld implements HelloWorld {
   
@@ -135,46 +135,51 @@ public class StrutsHelloWorld implements HelloWorld {
 ```
 package com.yiibai.tutorial.spring;
   
-import com.yiibai.tutorial.spring.helloworld.HelloWorld;
-import com.yiibai.tutorial.spring.helloworld.HelloWorldService;
+import com.bing.spring.helloworld.HelloWorld;
+import com.bing.spring.helloworld.HelloWorldService;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.support.ClassPathXmlApplicationContext;
   
 public class HelloProgram {
   
-     
-    public static void main(String[] args) {
-         
-        ApplicationContext context =
-                new ClassPathXmlApplicationContext("beans.xml");
-         
-        HelloWorldService service =
-             (HelloWorldService) context.getBean("helloWorldService");
-          
-        HelloWorld hw= service.getHelloWorld();
-         
-        hw.sayHello();
-    }
+	public static void main(String[] args) {
+		ApplicationContext context = 
+				new ClassPathXmlApplicationContext("beans.xml");
+		
+		HelloWorldService service =
+				(HelloWorldService) context.getBean("helloWorldService");
+		
+		HelloWorld hw = service.getHelloWorld();
+		
+		hw.sayHello();
+		
+		//====
+		
+		HelloWorld testHW = (HelloWorld) context.getBean("testHelloWorld");
+		testHW.sayHello();
+	}
 }
 ```
 
 6) src/main/resources/beans.xml
 ```
-<beansxmlns="http://www.springframework.org/schema/beans"
+<beans xmlns="http://www.springframework.org/schema/beans"
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xsi:schemaLocation="http://www.springframework.org/schema/beans
                         http://www.springframework.org/schema/beans/spring-beans.xsd">
   
-    <beanid="springHelloWorld"
-        class="com.yiibai.tutorial.spring.helloworld.impl.SpringHelloWorld"></bean>
-    <beanid="strutsHelloWorld"
-        class="com.yiibai.tutorial.spring.helloworld.impl.StrutsHelloWorld"></bean>
+    <bean id="springHelloWorld"
+        class="com.bing.spring.helloworld.impl.SpringHelloWorld"></bean>
+    <bean id="strutsHelloWorld"
+        class="com.bing.spring.helloworld.impl.StrutsHelloWorld"></bean>
   
-  
-    <beanid="helloWorldService"
-        class="com.yiibai.tutorial.spring.helloworld.HelloWorldService">
-        <propertyname="helloWorld"ref="springHelloWorld"/>
+    <bean id="helloWorldService"
+        class="com.bing.spring.helloworld.HelloWorldService">
+        <property name="helloWorld" ref="springHelloWorld"/>
     </bean>
+ 
+     <bean id="testHelloWorld"
+        class="com.bing.spring.helloworld.impl.StrutsHelloWorld"></bean>
   
 </beans>
 ```
