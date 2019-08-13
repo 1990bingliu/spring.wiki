@@ -24,3 +24,157 @@ DI-Dependency Injection，依赖注入。
 
 ## 怎么实现IOC？来点代码才痛快
 
+### 搭建spring核心框架
+1) 创建Maven Project
+2) 确保项目在java7以上，在eclipse左侧栏中右键项目->properties->Java Compiler -> 使用 "Compiler compliance level:1.8" -> OK
+3) 引用Spring库(核心库即可)。打开pom.xml，输入如下内容：
+```
+      <dependencies>
+ 
+        <!-- Spring Core -->
+        <!-- http://mvnrepository.com/artifact/org.springframework/spring-core -->
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-core</artifactId>
+            <version>4.1.4.RELEASE</version>
+        </dependency>
+         
+        <!-- Spring Context -->
+        <!-- http://mvnrepository.com/artifact/org.springframework/spring-context -->
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-context</artifactId>
+            <version>4.1.4.RELEASE</version>
+        </dependency>
+         
+    </dependencies>
+
+```
+
+### 开始开心鲁代码了
+1) HelloWorld.java
+
+```
+/* 
+  这是接口，ioc尽管可以松耦合实现对象的注入，但是，注入的对象总得怎么怎么识别，有点规范吧，不能乱来吧 
+  所以新创建的ioc可识别的类，还必须申请中能识别的类，这些类应都继承了某个接口，HelloWorld就是这样一种接口
+*/
+package com.yiibai.tutorial.spring.helloworld;
+ 
+public interface HelloWorld {
+     
+    public void sayHello();
+     
+}
+```
+
+2) HelloWorldService.java
+
+
+```
+package com.yiibai.tutorial.spring.helloworld;
+  
+public class HelloWorldService {
+  
+    private HelloWorld helloWorld;
+  
+    public HelloWorldService() {
+  
+    }
+  
+    public void setHelloWorld(HelloWorld helloWorld) {
+        this.helloWorld = helloWorld;
+    }
+  
+    public HelloWorld getHelloWorld() {
+        return this.helloWorld;
+    }
+  
+}
+```
+
+3) SpringHelloWorld.java
+
+这是被IOC控制的对象1
+```
+package com.yiibai.tutorial.spring.helloworld.impl;
+  
+import com.yiibai.tutorial.spring.helloworld.HelloWorld;
+  
+public class SpringHelloWorld implements HelloWorld {
+  
+    @Override
+    public void sayHello() {
+        System.out.println("Spring Say Hello!!");
+    }
+  
+}
+```
+
+4) StrutsHelloWorld.java
+
+这是被IOC控制的对象2
+```
+package com.yiibai.tutorial.spring.helloworld.impl;
+  
+import com.yiibai.tutorial.spring.helloworld.HelloWorld;
+  
+public class StrutsHelloWorld implements HelloWorld {
+  
+    @Override
+    public void sayHello() {
+        System.out.println("Struts Say Hello!!");
+    }
+  
+}
+```
+
+5) HelloProgram.java
+
+这是主程序，用来演示使用结果
+```
+package com.yiibai.tutorial.spring;
+  
+import com.yiibai.tutorial.spring.helloworld.HelloWorld;
+import com.yiibai.tutorial.spring.helloworld.HelloWorldService;
+import org.springframework.context.ApplicationContext;
+import org.springframework.context.support.ClassPathXmlApplicationContext;
+  
+public class HelloProgram {
+  
+     
+    public static void main(String[] args) {
+         
+        ApplicationContext context =
+                new ClassPathXmlApplicationContext("beans.xml");
+         
+        HelloWorldService service =
+             (HelloWorldService) context.getBean("helloWorldService");
+          
+        HelloWorld hw= service.getHelloWorld();
+         
+        hw.sayHello();
+    }
+}
+```
+
+6) src/main/resources/beans.xml
+```
+<beansxmlns="http://www.springframework.org/schema/beans"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.springframework.org/schema/beans
+                        http://www.springframework.org/schema/beans/spring-beans.xsd">
+  
+    <beanid="springHelloWorld"
+        class="com.yiibai.tutorial.spring.helloworld.impl.SpringHelloWorld"></bean>
+    <beanid="strutsHelloWorld"
+        class="com.yiibai.tutorial.spring.helloworld.impl.StrutsHelloWorld"></bean>
+  
+  
+    <beanid="helloWorldService"
+        class="com.yiibai.tutorial.spring.helloworld.HelloWorldService">
+        <propertyname="helloWorld"ref="springHelloWorld"/>
+    </bean>
+  
+</beans>
+```
