@@ -3,9 +3,9 @@ ioc-Inversion of Contol,即控制返转，不是什么新技术，只是一种�
 
 一般的设计思路是，把设计的好的对象，直接交给另一个需要使用的对象来使用。这意味着两个对象的耦合度极高。
 
-而IOC则是，把设计好的对象交给一个叫IOC容器控制，这个容器有一张用配置表，可通过这张配置表配置需要使用的对象。当我需要修改对象或改用新设计的、新扩充的对象时，直接使用修改配置表即可。
+而IOC则是，把设计好的对象交给一个叫IOC容器控制，这个容器有一张配置表，可通过这张配置表配置需要使用的对象。当我需要修改对象或改用新设计的、新扩充的对象时，直接使用修改配置表即可。
 
-为什么要使用IOC？ 有人说，在第一种思路，当我们改了对象，只要把新的对象覆盖了，不就好啦。是的，这种情况下，当业务逻辑中，使用的对象只有一种，或者两种情况下里，可以这么玩。但是，当新的对象可能经常改变，怎么办？难道每次都手动覆盖那个class？
+为什么要使用IOC？ 在第一种思路，当我们改了对象，只要把新的对象覆盖了，不就好啦。是的，这种情况下，当业务逻辑中，使用的对象只有一种，或者两种情况下里，可以这么玩。但是，当新的对象可能经常改变，怎么办？难道每次都手动覆盖那个class？
 
 所以IOC就是解决这种痛点的设计思路。
 
@@ -24,7 +24,7 @@ DI-Dependency Injection，依赖注入。
 
 ## 怎么实现IOC？来点代码才痛快
 
-### 搭建spring核心框架
+### 1.搭建spring核心框架
 1) 创建Maven Project
 2) 确保项目在java7以上，在eclipse左侧栏中右键项目->properties->Java Compiler -> 使用 "Compiler compliance level:1.8" -> OK
 3) 引用Spring库(核心库即可)。打开pom.xml，输入如下内容：
@@ -51,7 +51,7 @@ DI-Dependency Injection，依赖注入。
 
 ```
 
-### 开始开心鲁代码了
+### 2.开始开心鲁代码了
 1) HelloWorld.java
 
 ```
@@ -70,8 +70,12 @@ public interface HelloWorld {
 
 2) HelloWorldService.java
 
-
 ```
+/*
+  这个对象是用来容纳 注入的对象的，之所以叫服务，依赖对象的使用者是通过这个服务对象得到依赖对象的。
+  那么为什么可通过这个对象来获取需要的依赖呢，这就IOC容器的作用了，IOC容器管理得一对的对象
+*/
+
 package com.bing.spring.helloworld;
   
 public class HelloWorldService {
@@ -95,7 +99,7 @@ public class HelloWorldService {
 
 3) SpringHelloWorld.java
 
-这是被IOC控制的对象1
+这是被IOC控制的对象1，这个对象将被注入到别的对象中（HelloWorldService）
 ```
 package com.bing.spring.helloworld.impl;
   
@@ -113,7 +117,7 @@ public class SpringHelloWorld implements HelloWorld {
 
 4) StrutsHelloWorld.java
 
-这是被IOC控制的对象2
+这是被IOC控制的对象2，这个对象将被注入到别的对象中（HelloWorldService）
 ```
 package com.bing.spring.helloworld.impl;
   
@@ -162,6 +166,8 @@ public class HelloProgram {
 ```
 
 6) src/main/resources/beans.xml
+
+beans.xml就是配置对象的配置文件，可通过修改这个文件而改变程序的对象使用
 ```
 <beans xmlns="http://www.springframework.org/schema/beans"
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
@@ -172,7 +178,7 @@ public class HelloProgram {
         class="com.bing.spring.helloworld.impl.SpringHelloWorld"></bean>
     <bean id="strutsHelloWorld"
         class="com.bing.spring.helloworld.impl.StrutsHelloWorld"></bean>
-  
+
     <bean id="helloWorldService"
         class="com.bing.spring.helloworld.HelloWorldService">
         <property name="helloWorld" ref="springHelloWorld"/>
