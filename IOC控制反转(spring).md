@@ -149,7 +149,8 @@ public class HelloProgram {
 	public static void main(String[] args) {
 		ApplicationContext context = 
 				new ClassPathXmlApplicationContext("beans.xml");
-		
+		//====
+                //eg.1
 		HelloWorldService service =
 				(HelloWorldService) context.getBean("helloWorldService");
 		
@@ -158,11 +159,22 @@ public class HelloProgram {
 		hw.sayHello();
 		
 		//====
-		
+		//eg.2
 		HelloWorld testHW = (HelloWorld) context.getBean("testHelloWorld");
 		testHW.sayHello();
 	}
 }
+
+/*
+  通过这个程序，我们可以知道 context.getBean可以动态获取 beans.xml 中配置过的类。那么，为什么不是`eg.2`的方式得到期望
+  HelloWorld，而是通过`eg.1`中先获取HelloWorldServer，再通过HelloWorldServer来得到呢。
+  主要原因是，直接获取HelloWorld，虽然可以通过修改beans.xml来实现类的更换，但是就没有一个中间的类来管理HelloWorld了，如果
+  我需要在获取HelloWorld的具体依赖对象时，再做点别的什么时，那怎么办呢。
+  所以这个模型特别美好，需要注入的依赖在IOC容器中，你可随时调用，IOC容器的依赖对象又可通过beans.xml配置文件进行配置这些对象，
+  不仅仅是声明这些对象引用，而是可以配置某个对象的依赖的注入对象（即，配置好后，IOC会自动调用setAttr注入依赖）。
+  同时，怎么管理这些依赖对象，通过自定义一个叫服务的对象来管理
+  你需要的依赖。
+*/
 ```
 
 6) src/main/resources/beans.xml
